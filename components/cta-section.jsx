@@ -3,9 +3,22 @@
 import { motion } from 'framer-motion';
 import { useIntersectionObserver } from '@/hooks/use-intersection-observer';
 import { ArrowRight } from 'lucide-react';
+import { useAuth, useClerk } from '@clerk/nextjs';
+import { useRouter } from 'next/navigation';
 
 export function CTASection() {
   const { ref, isInView } = useIntersectionObserver({ threshold: 0.2 });
+  const { userId } = useAuth();
+  const { openSignUp } = useClerk();
+  const router = useRouter();
+
+  const handleStart = () => {
+    if (!userId) {
+      openSignUp();
+    } else {
+      router.push('/dashboard');
+    }
+  };
 
   return (
     <section
@@ -38,6 +51,7 @@ export function CTASection() {
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <button
+                onClick={handleStart}
                 className="group flex items-center gap-2 px-8 py-4 text-primary-foreground bg-primary rounded-full font-medium hover:bg-primary/90 transition-all hover:shadow-lg hover:shadow-white/10 cursor-pointer"
                 data-cursor-hover
               >

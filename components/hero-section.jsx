@@ -3,10 +3,23 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Play } from 'lucide-react';
+import { useAuth, useClerk } from '@clerk/nextjs';
+import { useRouter } from 'next/navigation';
 
 export function HeroSection() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [mounted, setMounted] = useState(false);
+  const { userId } = useAuth();
+  const { openSignUp } = useClerk();
+  const router = useRouter();
+
+  const handleStart = () => {
+    if (!userId) {
+      openSignUp();
+    } else {
+      router.push('/dashboard');
+    }
+  };
 
   useEffect(() => {
     const handle = requestAnimationFrame(() => {
@@ -71,6 +84,7 @@ export function HeroSection() {
           transition={{ duration: 0.6, delay: 0.3 }}
         >
           <button
+            onClick={handleStart}
             className="group flex items-center gap-2 px-8 py-4 text-primary-foreground bg-primary rounded-full font-medium hover:bg-primary/90 transition-all hover:shadow-lg hover:shadow-white/10 cursor-pointer"
             data-cursor-hover
           >
